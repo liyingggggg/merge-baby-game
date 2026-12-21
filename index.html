@@ -1,0 +1,1098 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <meta name="theme-color" content="#fff4df" />
+    <title>合成大奶娃｜双击即玩</title>
+    <style>
+:root {
+  font-family: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  color: #633e42;
+  background: #fff7e9;
+  font-synthesis: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  overflow-x: hidden;
+  background:
+    radial-gradient(circle at 15% 12%, rgba(255, 193, 207, 0.42) 0 9%, transparent 26%),
+    radial-gradient(circle at 90% 28%, rgba(255, 222, 130, 0.45) 0 10%, transparent 28%),
+    linear-gradient(160deg, #fffaf0 0%, #fff0e3 48%, #fff8eb 100%);
+}
+
+body::before,
+body::after {
+  position: fixed;
+  z-index: -1;
+  content: "";
+  border-radius: 999px;
+  filter: blur(2px);
+}
+
+body::before {
+  top: 12vh;
+  left: -80px;
+  width: 180px;
+  height: 180px;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+body::after {
+  right: -90px;
+  bottom: 8vh;
+  width: 240px;
+  height: 240px;
+  background: rgba(255, 217, 186, 0.35);
+}
+
+button {
+  font: inherit;
+}
+
+.page-shell {
+  width: min(100% - 28px, 440px);
+  margin: 0 auto;
+  padding: 20px 0 32px;
+}
+
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 4px 15px;
+}
+
+.hero h1 {
+  margin: 0;
+  color: #60383d;
+  font-size: clamp(27px, 8vw, 36px);
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-shadow: 0 3px 0 #fff;
+}
+
+.eyebrow {
+  margin: 0 0 2px 2px;
+  color: #e88695;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.24em;
+}
+
+.icon-button {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 15px;
+  color: #a66b6e;
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 6px 18px rgba(122, 76, 60, 0.12);
+  cursor: pointer;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.icon-button:active,
+.primary-button:active {
+  transform: translateY(2px) scale(0.98);
+}
+
+.icon-button.muted {
+  opacity: 0.48;
+}
+
+.scoreboard {
+  display: grid;
+  grid-template-columns: 1fr 88px 1fr;
+  gap: 9px;
+  margin-bottom: 10px;
+}
+
+.score-card,
+.next-card {
+  min-height: 70px;
+  border: 2px solid rgba(255, 255, 255, 0.92);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.67);
+  box-shadow: 0 7px 22px rgba(133, 83, 65, 0.1);
+}
+
+.score-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 11px 15px;
+}
+
+.score-card span,
+.next-card span {
+  color: #a77c7e;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.score-card strong {
+  margin-top: 1px;
+  color: #ed7e8c;
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.score-card--best {
+  text-align: right;
+}
+
+.score-card--best strong {
+  color: #d69b47;
+}
+
+.next-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px;
+  position: relative;
+}
+
+.next-card span {
+  position: absolute;
+  top: 5px;
+  left: 8px;
+}
+
+#nextCanvas {
+  width: 54px;
+  height: 54px;
+  margin-top: 10px;
+}
+
+.game-card {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  border: 5px solid #fff;
+  border-radius: 28px;
+  background: #fffaf0;
+  box-shadow: 0 14px 34px rgba(115, 73, 61, 0.18), inset 0 0 0 2px #f4d9c0;
+  touch-action: none;
+}
+
+#gameCanvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 390 / 620;
+  cursor: grab;
+  touch-action: none;
+}
+
+#gameCanvas:active {
+  cursor: grabbing;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 25px;
+  background: rgba(255, 247, 232, 0.76);
+  backdrop-filter: blur(5px);
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+.overlay.hidden {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.overlay-panel {
+  width: min(100%, 310px);
+  padding: 27px 24px 24px;
+  border: 3px solid #fff;
+  border-radius: 28px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 16px 42px rgba(117, 74, 61, 0.18);
+}
+
+.mascot {
+  display: grid;
+  width: 76px;
+  height: 76px;
+  margin: -61px auto 11px;
+  place-items: center;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: #ffd9df;
+  box-shadow: 0 7px 15px rgba(177, 102, 112, 0.18);
+  font-size: 40px;
+  transform: rotate(-8deg);
+}
+
+.overlay-panel h2 {
+  margin: 8px 0 9px;
+  color: #633e42;
+  font-size: 22px;
+  font-weight: 900;
+}
+
+.overlay-panel p {
+  margin: 0 auto 20px;
+  color: #9d7778;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.primary-button {
+  width: 100%;
+  padding: 13px 20px;
+  border: 0;
+  border-radius: 16px;
+  color: #fff;
+  background: linear-gradient(135deg, #f399a6, #ed7888);
+  box-shadow: 0 8px 0 #d96375, 0 12px 22px rgba(213, 97, 114, 0.25);
+  font-size: 16px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.result-badge {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 999px;
+  color: #dc7887;
+  background: #ffe5e9;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.final-score {
+  margin: 5px 0 -1px;
+  color: #e97c8b;
+  font-size: 50px;
+  font-weight: 950;
+  line-height: 1.1;
+}
+
+.tips {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  padding: 12px 3px 10px;
+  color: #a27a76;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.tip-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 5px;
+  border-radius: 50%;
+}
+
+.tip-dot--pink { background: #f190a0; }
+.tip-dot--yellow { background: #e8ae50; }
+
+.growth-guide {
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  border-radius: 19px;
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 7px 20px rgba(126, 83, 65, 0.08);
+}
+
+.growth-guide summary {
+  display: flex;
+  justify-content: space-between;
+  padding: 13px 16px;
+  color: #9a7172;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+}
+
+.growth-guide summary::-webkit-details-marker { display: none; }
+
+.growth-guide[open] summary span { transform: rotate(180deg); }
+
+.level-list {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 7px;
+  padding: 3px 10px 13px;
+}
+
+.level-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  color: #9e7d7a;
+  font-size: 9px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.level-swatch {
+  display: grid;
+  width: 37px;
+  height: 37px;
+  place-items: center;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  box-shadow: inset 0 -4px 7px rgba(133, 74, 70, 0.1);
+  font-size: 17px;
+}
+
+@media (max-width: 380px) {
+  .page-shell { width: min(100% - 16px, 440px); padding-top: 12px; }
+  .scoreboard { grid-template-columns: 1fr 76px 1fr; }
+  .score-card { padding-inline: 10px; }
+  .game-card { border-width: 4px; border-radius: 24px; }
+  .tips { gap: 9px; }
+}
+
+@media (min-height: 900px) and (min-width: 600px) {
+  .page-shell { width: 460px; }
+}
+
+    </style>
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">MILKY MERGE</p>
+          <h1>合成大奶娃</h1>
+        </div>
+        <button id="soundButton" class="icon-button" type="button" aria-label="关闭声音" title="声音">♫</button>
+      </header>
+
+      <section class="scoreboard" aria-label="游戏信息">
+        <div class="score-card">
+          <span>本局分数</span>
+          <strong id="score">0</strong>
+        </div>
+        <div class="next-card">
+          <span>下一个</span>
+          <canvas id="nextCanvas" width="58" height="58" aria-label="下一个奶娃"></canvas>
+        </div>
+        <div class="score-card score-card--best">
+          <span>最高分</span>
+          <strong id="bestScore">0</strong>
+        </div>
+      </section>
+
+      <section class="game-card">
+        <canvas id="gameCanvas" width="390" height="620" aria-label="合成大奶娃游戏区域"></canvas>
+        <div id="startOverlay" class="overlay">
+          <div class="overlay-panel">
+            <div class="mascot" aria-hidden="true">🍼</div>
+            <h2>今天能合出大奶娃吗？</h2>
+            <p>左右移动，松手投放。两个一样的奶娃碰在一起，就会长大一级！</p>
+            <button id="startButton" class="primary-button" type="button">开始游戏</button>
+          </div>
+        </div>
+        <div id="gameOverOverlay" class="overlay hidden">
+          <div class="overlay-panel">
+            <div class="result-badge">本局得分</div>
+            <div id="finalScore" class="final-score">0</div>
+            <h2 id="resultTitle">差一点就成功啦</h2>
+            <p id="resultMessage">奶娃堆过警戒线了，再试一次吧！</p>
+            <button id="restartButton" class="primary-button" type="button">再玩一次</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="tips">
+        <span><i class="tip-dot tip-dot--pink"></i>点击 / 拖动投放</span>
+        <span><i class="tip-dot tip-dot--yellow"></i>别超过警戒线</span>
+      </div>
+
+      <details class="growth-guide">
+        <summary>查看奶娃成长图鉴 <span>⌄</span></summary>
+        <div id="levelList" class="level-list"></div>
+      </details>
+    </main>
+
+    <script>
+"use strict";
+
+const WORLD = { width: 390, height: 620, dangerY: 122 };
+const LEVELS = [
+  { name: "奶瓶", radius: 18, color: "#aee6f2", accent: "#58b9d2", icon: "🍼", score: 2 },
+  { name: "奶嘴娃", radius: 23, color: "#ffd1dc", accent: "#ed899c", icon: "•", score: 4 },
+  { name: "小奶娃", radius: 29, color: "#ffe0ba", accent: "#eeac66", icon: "•", score: 8 },
+  { name: "围兜娃", radius: 36, color: "#f9ef9e", accent: "#d4b84c", icon: "•", score: 16 },
+  { name: "帽帽娃", radius: 44, color: "#ccebb9", accent: "#7eb969", icon: "•", score: 32 },
+  { name: "学步娃", radius: 53, color: "#bce1fa", accent: "#6ba8d5", icon: "•", score: 64 },
+  { name: "活力娃", radius: 63, color: "#d8c9f2", accent: "#9c7cc9", icon: "•", score: 128 },
+  { name: "超级奶娃", radius: 74, color: "#ffc4ae", accent: "#e97f67", icon: "•", score: 256 },
+  { name: "大奶娃", radius: 87, color: "#f5a9bc", accent: "#d65d7d", icon: "★", score: 512 },
+];
+
+const canvas = document.querySelector("#gameCanvas");
+const ctx = canvas.getContext("2d");
+const nextCanvas = document.querySelector("#nextCanvas");
+const nextCtx = nextCanvas.getContext("2d");
+const scoreElement = document.querySelector("#score");
+const bestScoreElement = document.querySelector("#bestScore");
+const startOverlay = document.querySelector("#startOverlay");
+const gameOverOverlay = document.querySelector("#gameOverOverlay");
+const finalScoreElement = document.querySelector("#finalScore");
+const resultTitle = document.querySelector("#resultTitle");
+const resultMessage = document.querySelector("#resultMessage");
+const soundButton = document.querySelector("#soundButton");
+
+let bodies = [];
+let particles = [];
+let popups = [];
+let currentLevel = 0;
+let nextLevel = 1;
+let aimX = WORLD.width / 2;
+let score = 0;
+let bestScore = Number(localStorage.getItem("mergeBabyBest") || 0);
+let running = false;
+let canDrop = true;
+let pointerDown = false;
+let lastTime = performance.now();
+let accumulator = 0;
+let bodyId = 0;
+let audioEnabled = true;
+let audioContext = null;
+let screenShake = 0;
+let largestLevel = 0;
+
+bestScoreElement.textContent = bestScore.toLocaleString();
+
+function resizeCanvas() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = WORLD.width * dpr;
+  canvas.height = WORLD.height * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function weightedStarterLevel() {
+  const roll = Math.random();
+  if (roll < 0.52) return 0;
+  if (roll < 0.84) return 1;
+  return 2;
+}
+
+function makeBody(x, y, level, options = {}) {
+  return {
+    id: ++bodyId,
+    x,
+    y,
+    vx: options.vx || 0,
+    vy: options.vy || 0,
+    level,
+    radius: LEVELS[level].radius,
+    rotation: options.rotation || (Math.random() - 0.5) * 0.18,
+    angularVelocity: (Math.random() - 0.5) * 0.55,
+    age: 0,
+    dangerTime: 0,
+    scale: options.scale ?? 1,
+    merging: false,
+  };
+}
+
+function startGame() {
+  bodies = [];
+  particles = [];
+  popups = [];
+  score = 0;
+  largestLevel = 0;
+  scoreElement.textContent = "0";
+  currentLevel = weightedStarterLevel();
+  nextLevel = weightedStarterLevel();
+  aimX = WORLD.width / 2;
+  canDrop = true;
+  running = true;
+  accumulator = 0;
+  startOverlay.classList.add("hidden");
+  gameOverOverlay.classList.add("hidden");
+  drawNext();
+  playTone(420, 0.08, "sine", 0.04);
+}
+
+function endGame() {
+  if (!running) return;
+  running = false;
+  bestScore = Math.max(bestScore, score);
+  localStorage.setItem("mergeBabyBest", String(bestScore));
+  bestScoreElement.textContent = bestScore.toLocaleString();
+  finalScoreElement.textContent = score.toLocaleString();
+  if (largestLevel >= LEVELS.length - 1) {
+    resultTitle.textContent = "大奶娃诞生啦！";
+    resultMessage.textContent = "太厉害了！你把奶娃养到了最高级。";
+  } else if (score >= 500) {
+    resultTitle.textContent = "你是带娃高手！";
+    resultMessage.textContent = `最高养成了${LEVELS[largestLevel].name}，再冲一次大奶娃吧！`;
+  } else {
+    resultTitle.textContent = "差一点就成功啦";
+    resultMessage.textContent = "奶娃堆过警戒线了，换个位置再试试！";
+  }
+  gameOverOverlay.classList.remove("hidden");
+  playTone(180, 0.25, "triangle", 0.05);
+}
+
+function dropCurrent() {
+  if (!running || !canDrop) return;
+  const radius = LEVELS[currentLevel].radius;
+  const x = clamp(aimX, radius + 8, WORLD.width - radius - 8);
+  bodies.push(makeBody(x, 55, currentLevel));
+  canDrop = false;
+  currentLevel = nextLevel;
+  nextLevel = weightedStarterLevel();
+  drawNext();
+  playTone(310, 0.045, "sine", 0.025);
+  window.setTimeout(() => {
+    if (running) canDrop = true;
+  }, 520);
+}
+
+function update(dt) {
+  if (!running) return;
+  const gravity = 1050;
+
+  for (const body of bodies) {
+    body.age += dt;
+    body.vy += gravity * dt;
+    body.vx *= 0.999;
+    body.x += body.vx * dt;
+    body.y += body.vy * dt;
+    body.rotation += body.angularVelocity * dt;
+    if (body.scale < 1) body.scale = Math.min(1, body.scale + dt * 5.5);
+
+    const r = body.radius * body.scale;
+    if (body.x - r < 5) {
+      body.x = 5 + r;
+      body.vx = Math.abs(body.vx) * 0.42;
+      body.angularVelocity *= 0.8;
+    } else if (body.x + r > WORLD.width - 5) {
+      body.x = WORLD.width - 5 - r;
+      body.vx = -Math.abs(body.vx) * 0.42;
+      body.angularVelocity *= 0.8;
+    }
+    if (body.y + r > WORLD.height - 6) {
+      body.y = WORLD.height - 6 - r;
+      body.vy = -Math.abs(body.vy) * 0.18;
+      if (Math.abs(body.vy) < 18) body.vy = 0;
+      body.vx *= 0.91;
+      body.angularVelocity *= 0.86;
+    }
+  }
+
+  const mergePairs = [];
+  const used = new Set();
+  for (let i = 0; i < bodies.length; i += 1) {
+    for (let j = i + 1; j < bodies.length; j += 1) {
+      const a = bodies[i];
+      const b = bodies[j];
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const minDistance = a.radius * a.scale + b.radius * b.scale;
+      const distanceSq = dx * dx + dy * dy;
+      if (distanceSq >= minDistance * minDistance) continue;
+
+      const distance = Math.sqrt(distanceSq) || 0.001;
+      const nx = dx / distance;
+      const ny = dy / distance;
+      const overlap = minDistance - distance;
+      const invMassA = 1 / (a.radius * a.radius);
+      const invMassB = 1 / (b.radius * b.radius);
+      const invMassSum = invMassA + invMassB;
+
+      a.x -= nx * overlap * (invMassA / invMassSum) * 0.82;
+      a.y -= ny * overlap * (invMassA / invMassSum) * 0.82;
+      b.x += nx * overlap * (invMassB / invMassSum) * 0.82;
+      b.y += ny * overlap * (invMassB / invMassSum) * 0.82;
+
+      const relativeVx = b.vx - a.vx;
+      const relativeVy = b.vy - a.vy;
+      const velocityAlongNormal = relativeVx * nx + relativeVy * ny;
+      if (velocityAlongNormal < 0) {
+        const impulse = (-(1 + 0.16) * velocityAlongNormal) / invMassSum;
+        a.vx -= impulse * nx * invMassA;
+        a.vy -= impulse * ny * invMassA;
+        b.vx += impulse * nx * invMassB;
+        b.vy += impulse * ny * invMassB;
+
+        const tx = -ny;
+        const ty = nx;
+        const tangentSpeed = relativeVx * tx + relativeVy * ty;
+        const frictionImpulse = -tangentSpeed * 0.055 / invMassSum;
+        a.vx -= frictionImpulse * tx * invMassA;
+        a.vy -= frictionImpulse * ty * invMassA;
+        b.vx += frictionImpulse * tx * invMassB;
+        b.vy += frictionImpulse * ty * invMassB;
+      }
+
+      const canMerge = a.level === b.level && a.level < LEVELS.length - 1 && a.scale > 0.92 && b.scale > 0.92;
+      if (canMerge && !used.has(a.id) && !used.has(b.id)) {
+        used.add(a.id);
+        used.add(b.id);
+        mergePairs.push([a, b]);
+      }
+    }
+  }
+
+  for (const [a, b] of mergePairs) mergeBodies(a, b);
+
+  for (const body of bodies) {
+    const isDangerous = body.age > 1.25 && body.y - body.radius < WORLD.dangerY && Math.abs(body.vy) < 95;
+    body.dangerTime = isDangerous ? body.dangerTime + dt : Math.max(0, body.dangerTime - dt * 2.5);
+    if (body.dangerTime > 2.15) {
+      endGame();
+      break;
+    }
+  }
+
+  particles = particles.filter((particle) => {
+    particle.life -= dt;
+    particle.x += particle.vx * dt;
+    particle.y += particle.vy * dt;
+    particle.vy += 260 * dt;
+    return particle.life > 0;
+  });
+  popups = popups.filter((popup) => {
+    popup.life -= dt;
+    popup.y -= 35 * dt;
+    return popup.life > 0;
+  });
+  screenShake = Math.max(0, screenShake - dt * 18);
+}
+
+function mergeBodies(a, b) {
+  const next = a.level + 1;
+  const totalMass = a.radius * a.radius + b.radius * b.radius;
+  const x = (a.x * a.radius * a.radius + b.x * b.radius * b.radius) / totalMass;
+  const y = (a.y * a.radius * a.radius + b.y * b.radius * b.radius) / totalMass;
+  const vx = (a.vx + b.vx) * 0.36;
+  const vy = Math.min((a.vy + b.vy) * 0.25 - 90, 40);
+  bodies = bodies.filter((body) => body.id !== a.id && body.id !== b.id);
+  bodies.push(makeBody(x, y, next, { vx, vy, scale: 0.62 }));
+  largestLevel = Math.max(largestLevel, next);
+  addScore(LEVELS[next].score, x, y);
+  burst(x, y, LEVELS[next].color, next >= 5 ? 16 : 10);
+  screenShake = next >= 6 ? 4.5 : 2.2;
+  playMergeSound(next);
+}
+
+function addScore(points, x, y) {
+  score += points;
+  scoreElement.textContent = score.toLocaleString();
+  scoreElement.animate(
+    [{ transform: "scale(1)" }, { transform: "scale(1.22)" }, { transform: "scale(1)" }],
+    { duration: 260, easing: "ease-out" },
+  );
+  popups.push({ x, y, text: `+${points}`, life: 0.85, maxLife: 0.85 });
+  if (score > bestScore) {
+    bestScore = score;
+    bestScoreElement.textContent = bestScore.toLocaleString();
+  }
+}
+
+function burst(x, y, color, count) {
+  for (let i = 0; i < count; i += 1) {
+    const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+    const speed = 50 + Math.random() * 105;
+    particles.push({
+      x,
+      y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 38,
+      radius: 2.5 + Math.random() * 3.5,
+      color,
+      life: 0.45 + Math.random() * 0.35,
+      maxLife: 0.8,
+    });
+  }
+}
+
+function draw() {
+  ctx.clearRect(0, 0, WORLD.width, WORLD.height);
+  ctx.save();
+  if (screenShake > 0) {
+    ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
+  }
+  drawBackground();
+  drawDangerLine();
+  if (running && canDrop) drawAim();
+  for (const body of bodies) drawBaby(ctx, body.x, body.y, body.level, body.radius * body.scale, body.rotation, 1);
+  drawParticles();
+  drawPopups();
+  ctx.restore();
+}
+
+function drawBackground() {
+  const gradient = ctx.createLinearGradient(0, 0, 0, WORLD.height);
+  gradient.addColorStop(0, "#fffaf0");
+  gradient.addColorStop(0.65, "#fff5e7");
+  gradient.addColorStop(1, "#f8e6d2");
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, WORLD.width, WORLD.height);
+
+  ctx.fillStyle = "rgba(238, 174, 155, 0.09)";
+  for (let row = 0; row < 8; row += 1) {
+    for (let col = 0; col < 5; col += 1) {
+      const x = 32 + col * 82 + (row % 2) * 17;
+      const y = 170 + row * 70;
+      ctx.beginPath();
+      ctx.arc(x, y, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  ctx.strokeStyle = "rgba(211, 157, 132, 0.32)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(5, WORLD.height - 7);
+  ctx.lineTo(WORLD.width - 5, WORLD.height - 7);
+  ctx.stroke();
+}
+
+function drawDangerLine() {
+  ctx.save();
+  ctx.setLineDash([7, 7]);
+  ctx.lineWidth = 1.6;
+  ctx.strokeStyle = "rgba(223, 112, 124, 0.56)";
+  ctx.beginPath();
+  ctx.moveTo(14, WORLD.dangerY);
+  ctx.lineTo(WORLD.width - 14, WORLD.dangerY);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = "rgba(199, 102, 112, 0.72)";
+  roundRect(ctx, WORLD.width - 79, WORLD.dangerY - 18, 65, 16, 8);
+  ctx.fill();
+  ctx.fillStyle = "#fff";
+  ctx.font = "700 9px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("警戒线", WORLD.width - 46.5, WORLD.dangerY - 7);
+  ctx.restore();
+}
+
+function drawAim() {
+  const radius = LEVELS[currentLevel].radius;
+  const x = clamp(aimX, radius + 8, WORLD.width - radius - 8);
+  ctx.save();
+  ctx.setLineDash([4, 7]);
+  ctx.strokeStyle = "rgba(208, 132, 139, 0.3)";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(x, 70 + radius);
+  ctx.lineTo(x, WORLD.height - 18);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  drawBaby(ctx, x, 55, currentLevel, radius, 0, 0.72);
+  ctx.restore();
+}
+
+function drawBaby(context, x, y, levelIndex, radius, rotation = 0, alpha = 1) {
+  const level = LEVELS[levelIndex];
+  context.save();
+  context.globalAlpha = alpha;
+  context.translate(x, y);
+  context.rotate(rotation);
+
+  context.shadowColor = "rgba(97, 59, 54, 0.18)";
+  context.shadowBlur = Math.max(4, radius * 0.16);
+  context.shadowOffsetY = Math.max(2, radius * 0.08);
+  context.fillStyle = level.color;
+  context.beginPath();
+  context.arc(0, 0, radius, 0, Math.PI * 2);
+  context.fill();
+  context.shadowColor = "transparent";
+
+  const shine = context.createRadialGradient(-radius * 0.35, -radius * 0.4, 1, 0, 0, radius);
+  shine.addColorStop(0, "rgba(255,255,255,0.7)");
+  shine.addColorStop(0.35, "rgba(255,255,255,0.18)");
+  shine.addColorStop(1, "rgba(255,255,255,0)");
+  context.fillStyle = shine;
+  context.beginPath();
+  context.arc(0, 0, radius * 0.94, 0, Math.PI * 2);
+  context.fill();
+
+  context.strokeStyle = level.accent;
+  context.globalAlpha = alpha * 0.46;
+  context.lineWidth = Math.max(1.4, radius * 0.045);
+  context.beginPath();
+  context.arc(0, 0, radius - context.lineWidth / 2, 0, Math.PI * 2);
+  context.stroke();
+  context.globalAlpha = alpha;
+
+  if (levelIndex === 0) {
+    context.font = `${Math.max(17, radius * 1.05)}px sans-serif`;
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText("🍼", 0, 1);
+  } else {
+    drawFace(context, radius, levelIndex, level);
+  }
+  context.restore();
+}
+
+function drawFace(context, radius, levelIndex, level) {
+  const s = radius / 30;
+  const eyeY = -2 * s;
+  const eyeGap = 7.2 * s;
+  context.fillStyle = "#65474a";
+
+  if (levelIndex === 7) {
+    drawStar(context, -eyeGap, eyeY, 2.6 * s, "#65474a");
+    drawStar(context, eyeGap, eyeY, 2.6 * s, "#65474a");
+  } else {
+    context.beginPath();
+    context.arc(-eyeGap, eyeY, 1.55 * s, 0, Math.PI * 2);
+    context.arc(eyeGap, eyeY, 1.55 * s, 0, Math.PI * 2);
+    context.fill();
+  }
+
+  context.fillStyle = "rgba(237, 113, 128, 0.34)";
+  context.beginPath();
+  context.ellipse(-12 * s, 5 * s, 4 * s, 2.2 * s, 0, 0, Math.PI * 2);
+  context.ellipse(12 * s, 5 * s, 4 * s, 2.2 * s, 0, 0, Math.PI * 2);
+  context.fill();
+
+  context.strokeStyle = "#704b4e";
+  context.lineWidth = Math.max(1.2, 1.35 * s);
+  context.lineCap = "round";
+  context.beginPath();
+  if (levelIndex <= 2) {
+    context.arc(0, 4 * s, 3.4 * s, 0.05 * Math.PI, 0.95 * Math.PI);
+  } else {
+    context.arc(0, 2 * s, 5 * s, 0.15 * Math.PI, 0.85 * Math.PI);
+  }
+  context.stroke();
+
+  if (levelIndex === 1) {
+    context.strokeStyle = level.accent;
+    context.lineWidth = 2 * s;
+    context.beginPath();
+    context.arc(0, 6 * s, 5 * s, 0, Math.PI * 2);
+    context.stroke();
+    context.fillStyle = "rgba(255,255,255,.72)";
+    context.beginPath();
+    context.arc(0, 6 * s, 2.6 * s, 0, Math.PI * 2);
+    context.fill();
+  }
+
+  if (levelIndex === 3) {
+    context.fillStyle = "rgba(255,255,255,.72)";
+    context.beginPath();
+    context.moveTo(-13 * s, 13 * s);
+    context.quadraticCurveTo(0, 22 * s, 13 * s, 13 * s);
+    context.lineTo(9 * s, 8 * s);
+    context.quadraticCurveTo(0, 13 * s, -9 * s, 8 * s);
+    context.closePath();
+    context.fill();
+  }
+
+  if (levelIndex === 4) {
+    context.fillStyle = level.accent;
+    context.beginPath();
+    context.arc(0, -19 * s, 12 * s, Math.PI, Math.PI * 2);
+    context.lineTo(13 * s, -16 * s);
+    context.quadraticCurveTo(0, -12 * s, -13 * s, -16 * s);
+    context.closePath();
+    context.fill();
+    context.beginPath();
+    context.arc(0, -29 * s, 3 * s, 0, Math.PI * 2);
+    context.fill();
+  }
+
+  if (levelIndex >= 5) {
+    const mark = levelIndex === 8 ? "👑" : levelIndex === 7 ? "⚡" : levelIndex === 6 ? "✦" : "♪";
+    context.font = `700 ${10 * s}px sans-serif`;
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillStyle = levelIndex === 8 ? "#c68a19" : level.accent;
+    context.fillText(mark, 0, -17 * s);
+  }
+}
+
+function drawStar(context, x, y, radius, color) {
+  context.save();
+  context.translate(x, y);
+  context.fillStyle = color;
+  context.beginPath();
+  for (let i = 0; i < 10; i += 1) {
+    const angle = -Math.PI / 2 + (i * Math.PI) / 5;
+    const length = i % 2 === 0 ? radius : radius * 0.42;
+    const px = Math.cos(angle) * length;
+    const py = Math.sin(angle) * length;
+    if (i === 0) context.moveTo(px, py);
+    else context.lineTo(px, py);
+  }
+  context.closePath();
+  context.fill();
+  context.restore();
+}
+
+function drawParticles() {
+  for (const particle of particles) {
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, particle.life * 2.4);
+    ctx.fillStyle = particle.color;
+    ctx.beginPath();
+    ctx.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+function drawPopups() {
+  for (const popup of popups) {
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, popup.life * 2.2);
+    ctx.fillStyle = "#d86679";
+    ctx.strokeStyle = "rgba(255,255,255,.9)";
+    ctx.lineWidth = 4;
+    ctx.font = "900 18px sans-serif";
+    ctx.textAlign = "center";
+    ctx.strokeText(popup.text, popup.x, popup.y);
+    ctx.fillText(popup.text, popup.x, popup.y);
+    ctx.restore();
+  }
+}
+
+function drawNext() {
+  nextCtx.clearRect(0, 0, nextCanvas.width, nextCanvas.height);
+  const radius = Math.min(19, LEVELS[nextLevel].radius * 0.67);
+  drawBaby(nextCtx, nextCanvas.width / 2, nextCanvas.height / 2 + 3, nextLevel, radius, 0, 1);
+}
+
+function playMergeSound(level) {
+  const base = 360 + level * 48;
+  playTone(base, 0.08, "sine", 0.035);
+  window.setTimeout(() => playTone(base * 1.25, 0.1, "sine", 0.03), 55);
+}
+
+function playTone(frequency, duration, type = "sine", volume = 0.03) {
+  if (!audioEnabled) return;
+  try {
+    audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    oscillator.type = type;
+    oscillator.frequency.value = frequency;
+    gain.gain.setValueAtTime(volume, audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + duration);
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime + duration);
+  } catch {
+    audioEnabled = false;
+  }
+}
+
+function pointerX(event) {
+  const rect = canvas.getBoundingClientRect();
+  return ((event.clientX - rect.left) / rect.width) * WORLD.width;
+}
+
+function moveAim(event) {
+  if (!running || !canDrop) return;
+  aimX = pointerX(event);
+}
+
+canvas.addEventListener("pointerdown", (event) => {
+  pointerDown = true;
+  canvas.setPointerCapture(event.pointerId);
+  moveAim(event);
+});
+canvas.addEventListener("pointermove", (event) => {
+  if (pointerDown) moveAim(event);
+});
+canvas.addEventListener("pointerup", (event) => {
+  if (!pointerDown) return;
+  pointerDown = false;
+  moveAim(event);
+  dropCurrent();
+});
+canvas.addEventListener("pointercancel", () => { pointerDown = false; });
+
+window.addEventListener("keydown", (event) => {
+  if (!running) return;
+  if (event.key === "ArrowLeft") aimX -= 18;
+  if (event.key === "ArrowRight") aimX += 18;
+  if (event.key === " " || event.key === "ArrowDown" || event.key === "Enter") {
+    event.preventDefault();
+    dropCurrent();
+  }
+});
+
+document.querySelector("#startButton").addEventListener("click", startGame);
+document.querySelector("#restartButton").addEventListener("click", startGame);
+soundButton.addEventListener("click", () => {
+  audioEnabled = !audioEnabled;
+  soundButton.classList.toggle("muted", !audioEnabled);
+  soundButton.textContent = audioEnabled ? "♫" : "♩";
+  soundButton.setAttribute("aria-label", audioEnabled ? "关闭声音" : "打开声音");
+  if (audioEnabled) playTone(520, 0.07, "sine", 0.035);
+});
+
+function buildLevelGuide() {
+  const list = document.querySelector("#levelList");
+  LEVELS.forEach((level, index) => {
+    const item = document.createElement("div");
+    item.className = "level-item";
+    const swatch = document.createElement("span");
+    swatch.className = "level-swatch";
+    swatch.style.background = level.color;
+    swatch.textContent = index === 0 ? "🍼" : index === LEVELS.length - 1 ? "👑" : ["🍼", "🧸", "🌟", "🧢", "👣", "🎵", "⚡", "🌈"][index - 1] || "•";
+    const label = document.createElement("span");
+    label.textContent = level.name;
+    item.append(swatch, label);
+    list.append(item);
+  });
+}
+
+function roundRect(context, x, y, width, height, radius) {
+  context.beginPath();
+  context.roundRect(x, y, width, height, radius);
+}
+
+function clamp(value, min, max) {
+  return Math.max(min, Math.min(max, value));
+}
+
+function frame(time) {
+  const elapsed = Math.min((time - lastTime) / 1000, 0.05);
+  lastTime = time;
+  accumulator += elapsed;
+  const fixedDt = 1 / 120;
+  while (accumulator >= fixedDt) {
+    update(fixedDt);
+    accumulator -= fixedDt;
+  }
+  draw();
+  requestAnimationFrame(frame);
+}
+
+resizeCanvas();
+buildLevelGuide();
+drawNext();
+window.addEventListener("resize", resizeCanvas);
+requestAnimationFrame(frame);
+
+    </script>
+  </body>
+</html>
